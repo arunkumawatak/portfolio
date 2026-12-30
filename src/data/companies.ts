@@ -1,7 +1,10 @@
+
 export interface Company {
   id: string;
   name: string;
   role: string;
+  startDate: string;
+  endDate?: string;
   period: string;
   duration: string;
   overview: string;
@@ -9,13 +12,53 @@ export interface Company {
   projectIds: string[];
   techStack: string[];
 }
-export const companies: Company[] = [
+
+// Format date
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+
+// experience calculation 
+const getExperience = (startDate: string, endDate?: string) => {
+  const start = new Date(startDate);
+  const end = endDate ? new Date(endDate) : new Date();
+
+  let months =
+    (end.getFullYear() - start.getFullYear()) * 12 +
+    (end.getMonth() - start.getMonth());
+
+  if (end.getDate() < start.getDate()) {
+    months--;
+  }
+
+  months = Math.max(0, months);
+
+  const years = Math.floor(months / 12);
+  const remainingMonths = months % 12;
+
+  if (years > 0 && remainingMonths > 0) {
+    return `${years} ${years === 1 ? "year" : "years"} ${remainingMonths} ${remainingMonths === 1 ? "month" : "months"
+      }`;
+  }
+
+  if (years > 0) {
+    return `${years} ${years === 1 ? "year" : "years"}`;
+  }
+
+  return `${months} ${months === 1 ? "month" : "months"}`;
+};
+
+// Company data
+const rawCompanies = [
   {
     id: "indhanpay",
     name: "IndhanPay Pvt. Ltd.",
     role: "Flutter Developer",
-    period: "Feb 2025 — Present",
-    duration: "1+ yr",
+    startDate: "2025-02-01",
+    endDate: "2026-09-30",
     overview:
       "Working on a production-grade fuel station management system integrating mobile apps with POS machines, NFC, and real-time transaction systems. Focused on solving complex payment flows and hardware-level integrations in a live environment.",
     responsibilities: [
@@ -27,15 +70,22 @@ export const companies: Company[] = [
       "Built background services for real-time fuel price updates and transaction sync",
     ],
     projectIds: ["indhanpay"],
-    techStack: ["Flutter", "Dart", "Firebase", "Platform Channels", "NFC", "POS Integration"],
+    techStack: [
+      "Flutter",
+      "Dart",
+      "Firebase",
+      "Platform Channels",
+      "NFC",
+      "POS Integration",
+    ],
   },
 
   {
     id: "nway",
     name: "NWAY Technologies Pvt. Ltd.",
     role: "Flutter Developer",
-    period: "Sept 2024 — Jan 2025",
-    duration: "5 months",
+    startDate: "2024-09-01",
+    endDate: "2025-01-31",
     overview:
       "Worked on enterprise HRMS and workforce management applications used by on-field teams. Focused on geofencing, role-based workflows, and large-scale attendance systems.",
     responsibilities: [
@@ -46,15 +96,22 @@ export const companies: Company[] = [
       "Collaborated with backend team for API integration and real-time data handling",
     ],
     projectIds: ["nway-hrms"],
-    techStack: ["Flutter", "Dart", "GPS/Geofencing", "Camera API", "Firebase", "REST APIs"],
+    techStack: [
+      "Flutter",
+      "Dart",
+      "GPS/Geofencing",
+      "Camera API",
+      "Firebase",
+      "REST APIs",
+    ],
   },
 
   {
     id: "encanto",
     name: "Encanto Technologies LLP",
     role: "Flutter Developer",
-    period: "June 2023 — Aug 2024",
-    duration: "1.2 yrs",
+    startDate: "2023-06-01",
+    endDate: "2024-08-31",
     overview:
       "Worked on multiple client projects across e-commerce, education, and marketplace domains. Built and maintained production apps with focus on UI, API integration, and core business logic.",
     responsibilities: [
@@ -65,7 +122,26 @@ export const companies: Company[] = [
       "Handled complex frontend logic including product availability, filtering, and pricing conditions",
     ],
     projectIds: ["greenchopper", "edusmart", "dawabajar"],
-    techStack: ["Flutter", "Dart", "Firebase", "REST APIs", "Payment Gateway"],
+    techStack: [
+      "Flutter",
+      "Dart",
+      "Firebase",
+      "REST APIs",
+      "Payment Gateway",
+    ],
   },
 ];
-export const getCompanyById = (id: string) => companies.find((c) => c.id === id);
+
+// Generate dynamic period 
+export const companies: Company[] = rawCompanies.map((company) => ({
+  ...company,
+  period: `${formatDate(new Date(`${company.startDate}T00:00:00`))} — ${company.endDate
+    ? formatDate(new Date(`${company.endDate}T00:00:00`))
+    : "Present"
+    }`,
+  duration: getExperience(company.startDate, company.endDate),
+}));
+
+// Get company 
+export const getCompanyById = (id: string) =>
+  companies.find((company) => company.id === id);
